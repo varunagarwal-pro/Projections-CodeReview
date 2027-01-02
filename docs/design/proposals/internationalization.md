@@ -291,11 +291,13 @@ limit, kept in the renderer SDK's constants, that the CLI checks when it reads
 the catalog. A catalog over it is a validation error at that point, so delivery
 never has to cut entries, and the English always remains.
 
-The [completeness check](#6-a-completeness-check-per-language) reads a
-renderer's catalogs from its source, where they are files, not from its bundle.
-If a later need requires the host to know a renderer's IDs (to report an
-override of an ID the renderer doesn't have, say), the renderer declares its
-catalogs in its renderer source, which the CLI already reads.
+The [completeness check](#6-a-completeness-check-per-language) reads a built-in
+renderer's catalogs from this repository's source, where they are files, not
+from its bundle. It can't read a custom renderer's until the renderer declares
+its catalogs where the CLI reads it (its renderer source) or its build writes
+them out as data, which is an [open question](#open-questions); the same
+declaration would let the host know a renderer's IDs, to report an override of
+an ID the renderer doesn't have, say.
 
 **Host words.** The host's own words (the summary bar, pickers, the Inspector's
 panels) move into host core's catalog the same way the kit's did in #1699,
@@ -418,10 +420,13 @@ English: an ID and its arguments.
   for it. Rust producers build them from a table of IDs and English patterns,
   and format the English fallback from the same table.
 - **Which texts.** Those a viewer reads: a rule's violations and the messages of
-  its comparator, the Engine's diagnostics that reach a comparison or the PR
-  comment, a comparison's notes (such as a changed extractor configuration), and
-  an extractor's failure summary, whose arguments are only what 0216 already
-  lets a summary say. The CLI's own terminal output stays English.
+  its comparator, a comparison's notes (such as a changed extractor
+  configuration), and an extractor's failure summary, whose arguments are only
+  what 0216 already lets a summary say. The CLI's own terminal output stays
+  English, and so do the Engine's diagnostics: they say why an extraction or a
+  comparison is invalid, which is an error its author fixes, so they are
+  validation errors ([not in scope](#not-in-scope)) even where the PR comment
+  quotes one as why a projection failed.
 - **Producer catalogs.** Each producer's English catalog, in MF2, is data that
   both its Rust tests and the hosts read, typed for the hosts as every catalog
   is ([0222](../../../.decisions/0222-words-chosen-at-the-edge.md)). A test
@@ -545,7 +550,8 @@ A check that reads every catalog for a locale and reports, message by message:
 
 In this repository it runs in `tools check` over the kit's, the built-in
 renderers', the producers' and the host's catalogs. For a repository's own
-catalogs (its definitions and custom renderers), the CLI offers the same check.
+catalogs, its definitions', the CLI offers the same check; its custom renderers'
+are an [open question](#open-questions).
 
 **Checks.** The check's own cases: a missing translation is reported and not an
 error; a mismatched argument is an error; a pseudo-locale generated from the
@@ -576,7 +582,7 @@ catalog with errors, a reworded message that isn't MF2 among them, already makes
 the definition invalid. Not yet checked: whether a reworded message's ID is one
 its owner has, and whether its arguments are its English's, which need the
 kit's, the renderer's and the host's English in the CLI. Custom renderers'
-catalogs aren't checked yet.
+catalogs aren't checked (see [open questions](#open-questions)).
 
 ## Functions
 
@@ -622,6 +628,12 @@ These are open within 0222; none reopens it.
   violation's fields `from`, `to`, `entity` and `field` as arguments); or the
   rules comparator's generated messages become the default in every language and
   a CEL message stays English.
+- **A custom renderer's catalogs in the CLI's check.** The CLI can't read them:
+  they are modules a renderer's build bundles, and neither its manifest nor its
+  `ready` message lists them. Checking them needs the renderer to declare its
+  catalogs where the CLI reads it (its renderer source), or its build to write
+  them out as data. Until then, a custom renderer checks its own in its tests
+  (`kitMessageProblems` for the kit's words it replaces).
 - **Catalogs as the MF2 resource format** once it is stable, beside JSON.
 - **Stale translations.** Whether a catalog records the English each translation
   was made from, so the check can report a translation whose English changed
@@ -637,4 +649,5 @@ These are open within 0222; none reopens it.
 ## Not in scope
 
 Authors' tooling stays English: the CLI's terminal output, SDK and validation
-errors, and the docs. Extraction data is never translated.
+errors (the Engine's diagnostics among them, wherever they are shown), and the
+docs. Extraction data is never translated.
