@@ -173,6 +173,7 @@ single renderer and comparator can work for all of them:
   [how the CI planner decides](maintainers/ci-rules.md),
   [what CI runs for what](maintainers/ci-plan.md),
   [flaky tests](maintainers/flaky-tests.md),
+  [CI caches](maintainers/ci-caches.md),
   [test coverage](maintainers/test-coverage.md),
   [dependencies](maintainers/dependencies.md),
   [dependency advisories](maintainers/dependency-advisories.md), and

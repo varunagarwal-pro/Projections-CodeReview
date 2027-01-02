@@ -458,4 +458,4 @@ requests (`github.event_name != 'pull_request'`, or
 `package-manager-cache: false`. Every 15 minutes, `pull-request-caches.yml`
 deletes what pull requests save anyway: what workflows that predate the rule
 save, such as a stack on an older base's, and CodeQL's, whose default setup has
-no switch.
+no switch. [CI caches](ci-caches.md) explains the budget and how to add a cache.
